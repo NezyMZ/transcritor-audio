@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+transcricoes.txt
+.venv-build/
+build/
+dist/
+*.zip

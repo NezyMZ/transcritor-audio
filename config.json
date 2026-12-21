@@ -1,0 +1,16 @@
+{
+  "modelo": "small.en",
+  "dispositivo": "cpu",
+  "idioma": "en",
+  "tecla_digitar": "f8",
+  "tecla_fila": "f9",
+  "sensibilidade": 3.0,
+  "silencio_ms": 700,
+  "min_fala_ms": 200,
+  "max_fala_s": 30,
+  "reduzir_ruido": true,
+  "remover_pontuacao": true,
+  "minusculas": false,
+  "enter_apos": false,
+  "dica": ""
+}

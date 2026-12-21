@@ -1,0 +1,71 @@
+name: Gerar executáveis
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+      - name: Gerar Transcritor.exe
+        run: python -m PyInstaller transcritor.spec --noconfirm --clean
+      - name: Empacotar
+        shell: pwsh
+        run: |
+          Copy-Item config.json dist/Transcritor/config.json
+          Compress-Archive -Path dist/Transcritor -DestinationPath Transcritor-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Transcritor-Windows
+          path: Transcritor-Windows.zip
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Transcritor-Windows.zip
+
+  mac:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15-intel # Intel
+            arch: Intel
+          - runner: macos-latest   # Apple Silicon (M1/M2/M3)
+            arch: AppleSilicon
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+      - name: Gerar Transcritor.app
+        run: |
+          python -m PyInstaller transcritor.spec --noconfirm --clean
+          codesign --force --deep --sign - dist/Transcritor.app
+      - name: Empacotar
+        run: ditto -c -k --keepParent dist/Transcritor.app Transcritor-Mac-${{ matrix.arch }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Transcritor-Mac-${{ matrix.arch }}
+          path: Transcritor-Mac-${{ matrix.arch }}.zip
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Transcritor-Mac-${{ matrix.arch }}.zip

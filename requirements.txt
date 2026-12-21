@@ -1,0 +1,10 @@
+faster-whisper>=1.0.0
+numpy
+scipy
+noisereduce
+webrtcvad-wheels
+setuptools
+PyAudioWPatch>=0.2.12; sys_platform == "win32"
+keyboard; sys_platform == "win32"
+sounddevice; sys_platform == "darwin"
+pynput; sys_platform == "darwin"
